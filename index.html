@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ДО-01. Практична робота: Поняття документу. Класифікація та документообіг</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface-low: #f3f2f1;
+      --surface: #e8e7e5;
+      --surface-high: #dbdad9;
+      --ink: #0b0c0c;
+      --muted: #505a5f;
+      --border: #b1b4b6;
+      --primary: #162e51;
+      --primary-hover: #1a569e;
+      --primary-soft: #d2e2f1;
+      --primary-ink: #0c2d4a;
+      --ok: #00703c;
+      --ok-soft: #e8f5ee;
+      --ok-ink: #004d29;
+      --err: #d4351c;
+      --err-soft: #fdf2f0;
+      --err-ink: #7f1d0d;
+      --warn: #944b00;
+      --warn-soft: #fff7e6;
+      --focus: #ffdd00;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .top-bar {
+      border-top: 6px solid var(--primary);
+      border-bottom: 1px solid var(--ink);
+      padding: 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+    }
+    .badge--ok { background: var(--ok-soft); color: var(--ok-ink); }
+    .badge--err { background: var(--err-soft); color: var(--err-ink); }
+    .badge--neutral { background: var(--surface-low); color: var(--ink); border: 1px solid var(--border); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-box {
+      border-left: 5px solid var(--primary);
+      background: var(--surface-low);
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-box h2 {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+    }
+
+    .task-steps {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .meta-row strong { color: var(--ink); }
+
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stage-tab {
+      border: 2px solid var(--border);
+      background: var(--surface-low);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stage-tab--active {
+      border-color: var(--primary);
+      background: var(--bg);
+      border-top: 5px solid var(--primary);
+    }
+    .stage-tab--done {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .stage-tab--locked {
+      opacity: 0.65;
+    }
+    .stage-tab-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: block;
+    }
+    .stage-tab-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .ref-details {
+      border-left: 5px solid var(--primary-hover);
+      background: var(--surface-low);
+      padding: 12px 18px;
+    }
+    .ref-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-hover);
+      padding: 4px 0;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    .ref-grid h4 { margin: 0 0 6px; font-size: 0.92rem; }
+    .ref-grid ul { margin: 0; padding-left: 18px; }
+    .ref-grid li + li { margin-top: 4px; }
+
+    .section {
+      display: grid;
+      gap: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .progress-bar-box {
+      background: var(--surface-low);
+      border-left: 5px solid var(--primary-hover);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .progress-track {
+      flex: 1 1 220px;
+      height: 10px;
+      background: var(--surface-high);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary-hover);
+      transition: width 0.2s ease;
+    }
+
+    /* Пропускний тест */
+    .q-list { display: grid; gap: 18px; }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      background: var(--bg);
+    }
+    .q-card--error {
+      border-left: 5px solid var(--err);
+    }
+    .q-title {
+      font-weight: 700;
+      margin: 0;
+    }
+    .q-options {
+      display: grid;
+      gap: 8px;
+    }
+    .radio-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .radio-opt:hover { background: var(--surface-low); }
+    .radio-opt input[type="radio"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .radio-opt--ok { background: var(--ok-soft); border-color: var(--ok); }
+    .radio-opt--err { background: var(--err-soft); border-color: var(--err); }
+
+    /* Практичні блоки */
+    .block-card {
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+    .block-intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .doc-item {
+      border-top: 2px solid var(--surface-high);
+      padding-top: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .doc-item:first-of-type { border-top: 0; padding-top: 0; }
+
+    .doc-sample {
+      border-left: 4px solid var(--primary-hover);
+      background: var(--surface-low);
+      padding: 12px 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .doc-sample p { margin: 0; }
+    .doc-context { font-size: 0.875rem; color: var(--muted); }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+    .crit-field { display: grid; gap: 5px; align-content: start; }
+    .crit-field--wide { grid-column: 1 / -1; }
+    .crit-field--err { border-left: 4px solid var(--err); padding-left: 10px; }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .select-input, .text-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .select-input:focus-visible, .text-input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 0;
+    }
+    .select-input:disabled {
+      background: var(--surface-low);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .select-input--ok { background: var(--ok-soft) !important; border-color: var(--ok) !important; color: var(--ink) !important; }
+    .select-input--err { background: var(--err-soft) !important; border-color: var(--err) !important; color: var(--ink) !important; }
+
+    .route-list, .audit-list { display: grid; gap: 12px; }
+
+    .route-row {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-low);
+    }
+    .route-row--err { border-left: 5px solid var(--err); }
+
+    .audit-card {
+      border: 1px solid var(--border);
+      background: var(--surface-low);
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .audit-card--err { border-left: 5px solid var(--err); }
+
+    .fb-ok {
+      font-size: 0.85rem;
+      background: var(--ok-soft);
+      border-left: 4px solid var(--ok);
+      padding: 6px 10px;
+      color: var(--ok-ink);
+    }
+    .fb-err {
+      font-size: 0.85rem;
+      background: var(--err-soft);
+      border-left: 4px solid var(--err);
+      padding: 6px 10px;
+      color: var(--err-ink);
+    }
+
+    .banner {
+      padding: 14px 18px;
+      border-left: 5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 0.95rem;
+    }
+    .banner--ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+    .banner--err { border-color: var(--err); background: var(--err-soft); color: var(--err-ink); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #091526;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn:focus-visible { outline: 3px solid var(--focus); }
+
+    .btn--secondary {
+      background: var(--surface-low);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 0 #858686;
+    }
+    .btn--secondary:hover:not(:disabled) { background: var(--surface); }
+
+    .btn--ok {
+      background: var(--ok);
+      box-shadow: 0 2px 0 #003d20;
+    }
+    .btn--ok:hover:not(:disabled) { background: #005a30; }
+
+    /* Модальне вікно */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 12, 12, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-top: 8px solid var(--primary);
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+    .err-msg {
+      color: var(--err);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* Сертифікат */
+    .cert-sheet {
+      border: 2px solid var(--ink);
+      border-top: 10px solid var(--primary);
+      padding: 28px;
+      background: var(--bg);
+      display: grid;
+      gap: 20px;
+    }
+    .cert-big-title {
+      font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 4px 0 0;
+    }
+    .cert-student-box {
+      background: var(--surface-low);
+      border-left: 6px solid var(--primary);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .cert-big-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .cert-big-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .cert-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .cert-table th, .cert-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .cert-table th {
+      background: var(--surface-low);
+      border-bottom: 2px solid var(--ink);
+    }
+    .cert-canvas-wrap {
+      border: 2px solid var(--ink);
+      background: var(--surface-low);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .cert-canvas-wrap canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+    }
+
+    .footer-note {
+      border-top: 2px solid var(--ink);
+      padding-top: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      .stage-tabs, .criteria-grid, .route-row { grid-template-columns: 1fr; }
+      .cert-sheet { padding: 18px; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      .page { padding: 0; max-width: 100%; }
+      .cert-sheet { border: 2px solid #000; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top-bar no-print">
+      <span>Інформатика · 10–11 класи · Основи електронного документообігу</span>
+      <span class="badge">Урок ДО-01 · 35 хвилин</span>
+    </div>
+
+    <header class="hero no-print">
+      <h1>Практична робота «ДО-01. Поняття документу. Призначення та класифікація документів. Документообіг»</h1>
+
+      <div class="task-box">
+        <h2>Завдання для учня</h2>
+        <ol class="task-steps">
+          <li><strong>Етап 1 — Пропускний режим (орієнтовно 10–12 хв):</strong> пройдіть тест із 12 запитань. Цей етап не оцінюється, але є обов’язковим допуском. Для переходу до практичної частини потрібно набрати <strong>не менше 80%</strong> (від 10 правильних відповідей із 12). За потреби тест можна перескласти.</li>
+          <li><strong>Етап 2 — Контрольний режим (орієнтовно 20–23 хв):</strong> виконайте 3 практичні кейси (класифікація 4 реальних документів, побудова маршруту документообігу, аудит юридичної сили документів). Результат оцінюється за <strong>12-бальною шкалою</strong> та у <strong>відсотках</strong>.</li>
+          <li><strong>Завершення та здача роботи:</strong> введіть клас, прізвище та ім’я, перевірте сформований сертифікат і натисніть кнопку <strong>«Надіслати результат вчителю»</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="meta-row">
+        <span><strong>Нормативна база:</strong> ЗУ «Про інформацію», ЗУ «Про електронні документи та електронний документообіг», ДСТУ 2732:2023, ДСТУ 4163:2020, Перелік № 578/5</span>
+      </div>
+
+      <div class="stage-tabs" aria-label="Етапи роботи">
+        <div class="stage-tab stage-tab--active" id="tab-admission">
+          <div>
+            <span class="stage-tab-title">1. Пропускний режим</span>
+            <span class="stage-tab-sub">12 запитань · поріг допуску 80%</span>
+          </div>
+          <span class="badge" id="tab-admission-badge">Активний</span>
+        </div>
+        <div class="stage-tab stage-tab--locked" id="tab-control">
+          <div>
+            <span class="stage-tab-title">2. Контрольний режим</span>
+            <span class="stage-tab-sub">3 практичні кейси · оцінка 12 б.</span>
+          </div>
+          <span class="badge badge--neutral" id="tab-control-badge">Заблоковано</span>
+        </div>
+      </div>
+
+      <details class="ref-details">
+        <summary>Короткий довідник уроку ДО-01 (відкрити за потреби)</summary>
+        <div class="ref-grid">
+          <div>
+            <h4>За походженням</h4>
+            <ul>
+              <li><strong>Службовий:</strong> створений організацією чи посадовою особою під час виконання обов’язків.</li>
+              <li><strong>Особистий:</strong> створений громадянином поза службовими обов’язками (заява, доручення).</li>
+            </ul>
+          </div>
+          <div>
+            <h4>За місцем виникнення (руху)</h4>
+            <ul>
+              <li><strong>Внутрішній:</strong> створюється і діє в межах однієї установи.</li>
+              <li><strong>Вхідний:</strong> надійшов до установи ззовні.</li>
+              <li><strong>Вихідний:</strong> створений в установі й надісланий зовнішньому адресату.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Носій та строки (№ 578/5)</h4>
+            <ul>
+              <li><strong>Паперовий</strong> (бланк, власноручний підпис) або <strong>Електронний</strong> (електронні дані + КЕП).</li>
+              <li><strong>Постійний:</strong> статути, річні звіти.</li>
+              <li><strong>Тривалий (&gt;10 р.):</strong> накази з кадрових питань (прийняття/звільнення), особові справи.</li>
+              <li><strong>Тимчасовий (≤10 р.):</strong> поточні довідки, заяви до конкурсу, сервісні договори.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Основні функції документа</h4>
+            <ul>
+              <li><strong>Інформаційна:</strong> фіксація й збереження відомостей.</li>
+              <li><strong>Управлінська:</strong> організація, розпорядження, контроль.</li>
+              <li><strong>Правова:</strong> закріплення прав, обов’язків, юридичних фактів.</li>
+              <li><strong>Комунікативна:</strong> офіційна взаємодія сторін.</li>
+              <li><strong>Соціальна:</strong> освіта, облік громадян, соціальний захист.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </header>
+
+    <!-- ЕТАП 1: ПРОПУСКНИЙ РЕЖИМ -->
+    <section class="section no-print" id="stage-admission">
+      <div class="section-head">
+        <span class="step-num">1</span>
+        <h2>Пропускний режим (тест-допуск, 12 запитань)</h2>
+      </div>
+
+      <div class="progress-bar-box" aria-live="polite">
+        <span id="adm-progress-text"><strong>Відповідей надано:</strong> 0 із 12</span>
+        <div class="progress-track"><div class="progress-fill" id="adm-progress-fill"></div></div>
+      </div>
+
+      <div class="q-list" id="admission-questions"></div>
+
+      <div class="banner hidden" id="adm-result-banner" role="status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="btn-adm-check" onclick="checkAdmissionTest()">Перевірити пропускний тест</button>
+        <button type="button" class="btn btn--secondary hidden" id="btn-adm-retry" onclick="retryAdmissionTest()">Пройти пропускний тест повторно</button>
+        <button type="button" class="btn btn--ok hidden" id="btn-to-control" onclick="openControlStage()">Перейти до контрольного режиму →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 2: КОНТРОЛЬНИЙ РЕЖИМ -->
+    <section class="section hidden no-print" id="stage-control">
+      <div class="section-head">
+        <span class="step-num">2</span>
+        <h2>Контрольний режим (практична частина на оцінку)</h2>
+      </div>
+
+      <div class="progress-bar-box" aria-live="polite">
+        <span id="ctrl-progress-text"><strong>Виконано завдань:</strong> 0 із 30</span>
+        <div class="progress-track"><div class="progress-fill" id="ctrl-progress-fill"></div></div>
+      </div>
+
+      <!-- Блок 1 -->
+      <div class="block-card">
+        <div>
+          <h3>Кейс 1. Класифікаційний аналіз документів (20 пунктів)</h3>
+          <p class="block-intro">Проаналізуйте 4 реальні документи з урахуванням вказаної позиції установи та визначте 5 класифікаційних ознак для кожного.</p>
+        </div>
+        <div id="ctrl-block-1"></div>
+      </div>
+
+      <!-- Блок 2 -->
+      <div class="block-card">
+        <div>
+          <h3>Кейс 2. Маршрутизація вхідного документа (6 пунктів)</h3>
+          <p class="block-intro">До приймальні ліцею надійшов офіційний лист від управління освіти з дорученням підготувати звіт за 5 днів. Установіть правильний порядок проходження документа (від Етапу 1 до Етапу 6).</p>
+        </div>
+        <div class="route-list" id="ctrl-block-2"></div>
+      </div>
+
+      <!-- Блок 3 -->
+      <div class="block-card">
+        <div>
+          <h3>Кейс 3. Практичний аудит документів та юридичної сили (4 пункти)</h3>
+          <p class="block-intro">Оцініть робочі ситуації з діловодства та оберіть правильний професійний висновок.</p>
+        </div>
+        <div class="audit-list" id="ctrl-block-3"></div>
+      </div>
+
+      <div class="banner banner--err hidden" id="ctrl-val-banner" role="alert"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="btn-ctrl-finish" onclick="handleControlFinish()">Завершити контрольну роботу та отримати сертифікат</button>
+        <button type="button" class="btn btn--secondary" id="btn-ctrl-reset" onclick="resetControlStage(this)">Переробити контрольну</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 3: СЕРТИФІКАТ -->
+    <section class="section hidden" id="stage-certificate">
+      <div class="section-head no-print">
+        <span class="step-num">3</span>
+        <h2>Сертифікат та надсилання результату вчителю</h2>
+      </div>
+
+      <div class="actions no-print">
+        <button type="button" class="btn btn--ok" id="btn-send-teacher" onclick="sendCertificateToTeacher()">Надіслати результат вчителю</button>
+        <button type="button" class="btn btn--secondary" onclick="downloadCertificatePng()">Зберегти сертифікат (PNG)</button>
+        <button type="button" class="btn btn--secondary" onclick="window.print()">Роздрукувати</button>
+      </div>
+
+      <div class="banner hidden no-print" id="send-status-banner" role="status" aria-live="polite"></div>
+
+      <div class="cert-canvas-wrap no-print">
+        <span class="cert-big-label">Графічний сертифікат (PNG, який надсилається вчителю)</span>
+        <canvas id="cert-canvas"></canvas>
+      </div>
+
+      <div class="cert-sheet" id="cert-html-view">
+        <div>
+          <span class="badge">СЕРТИФІКАТ ПРОХОДЖЕННЯ ПРАКТИЧНОЇ РОБОТИ</span>
+          <h2 class="cert-big-title">ДО-01. Поняття документу. Призначення та класифікація документів. Документообіг</h2>
+        </div>
+
+        <div class="cert-student-box" id="cert-student-box"></div>
+        <div id="cert-analysis-box"></div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:12px;font-size:0.85rem;color:var(--muted);">
+          <span>Інформатика · 10–11 класи · Нормативна основа: ДСТУ 2732:2023, ДСТУ 4163:2020, Перелік № 578/5</span>
+          <span id="cert-code-text"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note no-print">
+      <strong>Джерела:</strong> ЗУ «Про інформацію» № 2657-XII, ЗУ «Про електронні документи та електронний документообіг» № 851-IV, ДСТУ 2732:2023, ДСТУ 4163:2020, Наказ Мін’юсту України № 578/5.
+    </footer>
+  </main>
+
+  <!-- МОДАЛЬНЕ ВІКНО ДАНИХ УЧНЯ -->
+  <div class="modal-backdrop hidden no-print" id="reg-modal" role="dialog" aria-modal="true" aria-labelledby="reg-modal-title">
+    <div class="modal">
+      <h2 id="reg-modal-title">Дані для оформлення сертифіката</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.92rem;">Усі завдання контрольного режиму перевірено. Введіть ваші дані для формування іменного сертифіката та запису в реєстр.</p>
+
+      <div class="crit-field">
+        <label class="field-label" for="inp-class">Клас навчання *</label>
+        <input type="text" id="inp-class" class="text-input" placeholder="Наприклад: 10-А або 10А">
+        <p class="err-msg hidden" id="err-class"></p>
+      </div>
+
+      <div class="crit-field">
+        <label class="field-label" for="inp-name">Прізвище та ім’я виконавця *</label>
+        <input type="text" id="inp-name" class="text-input" placeholder="Наприклад: Петренко Олена">
+        <p class="err-msg hidden" id="err-name"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" onclick="confirmStudentData()">Сформувати сертифікат</button>
+        <button type="button" class="btn btn--secondary" onclick="closeRegModal()">Скасувати</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORK_CODE = "ДО-01";
+    const WORK_TITLE = "ДО-01. Поняття документу. Призначення та класифікація документів. Документообіг";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz-w-mRkp1kC2AaTTfmxhydnSnoTejv8oM2mtQ3fdFgTomfE00MiQ5NZEECP-6_fwZ-ig/exec";
+    const MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+    const ADMISSION_THRESHOLD = 80;
+
+    // =========================================================================
+    // ДАНІ ЕТАПУ 1: ПРОПУСКНИЙ ТЕСТ (12 ЗАПИТАНЬ, ЯКІСНІ ДИСТРАКТОРИ)
+    // =========================================================================
+    const ADMISSION_BANK = [
+      {
+        id: "q1",
+        topic: "Поняття документа",
+        q: "Яка ознака є обов’язковою для того, щоб матеріальний носій із зафіксованою інформацією вважався документом згідно із ЗУ «Про інформацію»?",
+        options: [
+          "Наявність обов’язкових реквізитів, що дають змогу ідентифікувати його походження та призначення",
+          "Виготовлення виключно на паперовому бланку державного зразка з гербовою печаткою",
+          "Обов’язкова реєстрація в архівному підрозділі установи одразу після створення",
+          "Наявність щонайменше двох підписів посадових осіб та нотаріального засвідчення"
+        ],
+        correct: 0
+      },
+      {
+        id: "q2",
+        topic: "Юридична сила електронного документа",
+        q: "Що надає електронному документу юридичної сили, рівнозначної паперовому оригіналу з власноручним підписом?",
+        options: [
+          "Збереження файлу у форматі PDF із захистом від редагування паролем",
+          "Накладання кваліфікованого електронного підпису (КЕП) уповноваженої особи",
+          "Надсилання документа з офіційної електронної пошти установи у робочий час",
+          "Додавання відсканованого зображення власноручного підпису та печатки на сторінку"
+        ],
+        correct: 1
+      },
+      {
+        id: "q3",
+        topic: "Класифікація за походженням",
+        q: "Заява громадянина про прийняття дитини до 10 класу ліцею за походженням належить до:",
+        options: [
+          "Службових документів, оскільки адресується керівнику навчального закладу",
+          "Внутрішніх документів, оскільки розглядається всередині ліцею",
+          "Особистих документів, оскільки створена громадянином поза службовими обов’язками",
+          "Розпорядчих документів, оскільки ініціює видання наказу про зарахування"
+        ],
+        correct: 2
+      },
+      {
+        id: "q4",
+        topic: "Класифікація за місцем виникнення",
+        q: "Установа А підготувала та надіслала офіційний лист-запит до установи Б. Яким є цей документ відносно установи Б?",
+        options: [
+          "Вихідним, оскільки його відправлено іншою юридичною особою",
+          "Вхідним, оскільки він надійшов до установи Б ззовні",
+          "Внутрішнім, після того як керівник установи Б накладе на нього резолюцію",
+          "Транзитним, оскільки він переміщується між двома різними організаціями"
+        ],
+        correct: 1
+      },
+      {
+        id: "q5",
+        topic: "Поняття документообігу",
+        q: "Що визначає термін «документообіг» у діловодстві установи (ДСТУ 2732:2023)?",
+        options: [
+          "Процес архівного зберігання та знищення документів після закінчення строків",
+          "Рух документів в установі з моменту їх створення або одержання до завершення виконання чи відправлення",
+          "Сукупність правил оформлення реквізитів на фірмових бланках організації",
+          "Періодичний обмін статистичними звітами між державними органами влади"
+        ],
+        correct: 1
+      },
+      {
+        id: "q6",
+        topic: "Функції документа",
+        q: "Яка функція документа є провідною для наказу директора про затвердження графіка роботи закладу?",
+        options: [
+          "Управлінська, оскільки документ організовує та регулює діяльність установи",
+          "Соціальна, оскільки документ стосується колективу працівників та учнів",
+          "Культурна, оскільки документ фіксує традиції освітнього закладу",
+          "Комунікативна, оскільки документ забезпечує листування між підрозділами"
+        ],
+        correct: 0
+      },
+      {
+        id: "q7",
+        topic: "Строки зберігання документів",
+        q: "Який строк зберігання за Переліком № 578/5 зазвичай мають документи тривалого зберігання (наприклад, накази з кадрових питань про прийняття на роботу)?",
+        options: [
+          "Від 1 до 5 років включно",
+          "До 10 років включно",
+          "Понад 10 років (зокрема 75 років для кадрових документів)",
+          "Виключно постійне зберігання в Національному архівному фонді"
+        ],
+        correct: 2
+      },
+      {
+        id: "q8",
+        topic: "Реквізити документа",
+        q: "Який елемент документа за ДСТУ 4163:2020 фіксує рішення керівника щодо порядку виконання вхідного документа, виконавця та строку?",
+        options: [
+          "Гриф затвердження",
+          "Резолюція",
+          "Відмітка про засвідчення копії",
+          "Реєстраційний індекс"
+        ],
+        correct: 1
+      },
+      {
+        id: "q9",
+        topic: "Оригінал і копія",
+        q: "Чим дублікат документа відрізняється від засвідченої копії?",
+        options: [
+          "Дублікат має однакову юридичну силу з оригіналом і видається замість утраченого чи пошкодженого оригіналу",
+          "Дублікат створюється лише в електронній формі, а копія — лише на папері",
+          "Дублікат відтворює лише частину тексту документа, необхідну для конкретного адресата",
+          "Дублікат не потребує підпису керівника установи, достатньо штампа канцелярії"
+        ],
+        correct: 0
+      },
+      {
+        id: "q10",
+        topic: "Електронний документообіг",
+        q: "Який принцип є ключовим для одноразової реєстрації в системі електронного документообігу (СЕД)?",
+        options: [
+          "Кожен документ реєструється в установі лише один раз, а при передаванні між підрозділами зберігає свій реєстраційний індекс",
+          "Кожен відділ присвоює документу власний унікальний номер для окремого обліку",
+          "Реєстрації підлягають лише ті електронні документи, які роздруковано на папері",
+          "Реєстраційний номер змінюється щоразу після накладання нової резолюції"
+        ],
+        correct: 0
+      },
+      {
+        id: "q11",
+        topic: "Функції документа",
+        q: "Яка функція документа реалізується насамперед при укладанні двостороннього договору про надання послуг?",
+        options: [
+          "Правова, оскільки документ закріплює взаємні права, обов’язки та відповідальність сторін",
+          "Історична, оскільки документ зберігається в архіві підприємства",
+          "Управлінська, оскільки одна сторона адміністративно підпорядковує собі іншу",
+          "Статистична, оскільки документ призначений для подання фінансової звітності"
+        ],
+        correct: 0
+      },
+      {
+        id: "q12",
+        topic: "Класифікація документів",
+        q: "До якої категорії за строком зберігання належать поточні довідки з місця навчання та разові господарські договори?",
+        options: [
+          "Документи постійного зберігання",
+          "Документи тривалого зберігання (понад 10 років)",
+          "Документи тимчасового зберігання (до 10 років включно)",
+          "Документи, що не підлягають обліку та знищуються в день видачі"
+        ],
+        correct: 2
+      }
+    ];
+
+    // =========================================================================
+    // ДАНІ ЕТАПУ 2: КОНТРОЛЬНИЙ РЕЖИМ (3 ПРАКТИЧНІ КЕЙСИ, 30 ПУНКТІВ)
+    // =========================================================================
+    const CRITERIA_META = [
+      { key: "origin", label: "1. За походженням", options: ["Службовий", "Особистий"] },
+      { key: "direction", label: "2. За місцем виникнення", options: ["Внутрішній", "Вхідний", "Вихідний"] },
+      { key: "medium", label: "3. За носієм інформації", options: ["Паперовий", "Електронний"] },
+      { key: "retention", label: "4. За строком зберігання", options: ["Постійний", "Тривалий (>10 р.)", "Тимчасовий (≤10 р.)"] },
+      {
+        key: "functions",
+        label: "5. Основні функції документа",
+        wide: true,
+        options: [
+          "Управлінська та інформаційна",
+          "Комунікативна та правова",
+          "Інформаційна та соціальна",
+          "Правова та комунікативна",
+          "Управлінська та комунікативна"
+        ]
+      }
+    ];
+
+    const CASE1_DOCS = [
+      {
+        id: "d1",
+        title: "Зразок 1. Наказ з кадрових питань",
+        desc: "Паперовий наказ директора ліцею № 18-к/тр про прийняття на роботу вчителя інформатики. Оформлений на бланку за ДСТУ 4163:2020 з підписом директора та печаткою.",
+        context: "Позиція аналізу: стосовно ліцею, в якому видано наказ.",
+        answers: {
+          origin: "Службовий",
+          direction: "Внутрішній",
+          medium: "Паперовий",
+          retention: "Тривалий (>10 р.)",
+          functions: "Управлінська та інформаційна"
+        }
+      },
+      {
+        id: "d2",
+        title: "Зразок 2. Електронна заява вступника",
+        desc: "Електронна заява абітурієнта про допуск до конкурсного відбору у ЗВО, підписана КЕП та подана через електронний кабінет вступника.",
+        context: "Позиція аналізу: стосовно приймальної комісії університету, яка отримала заяву.",
+        answers: {
+          origin: "Особистий",
+          direction: "Вхідний",
+          medium: "Електронний",
+          retention: "Тимчасовий (≤10 р.)",
+          functions: "Комунікативна та правова"
+        }
+      },
+      {
+        id: "d3",
+        title: "Зразок 3. Електронна довідка з місця навчання",
+        desc: "PDF-довідка ліцею про навчання учня 11 класу, засвідчена КЕП директора та QR-кодом перевірки, сформована для подання до ЦНАП.",
+        context: "Позиція аналізу: стосовно ліцею, який створив і видав довідку.",
+        answers: {
+          origin: "Службовий",
+          direction: "Вихідний",
+          medium: "Електронний",
+          retention: "Тимчасовий (≤10 р.)",
+          functions: "Інформаційна та соціальна"
+        }
+      },
+      {
+        id: "d4",
+        title: "Зразок 4. Господарський договір",
+        desc: "Паперовий договір про технічне обслуговування комп’ютерного класу між ліцеєм та IT-компанією. Примірник оформлено IT-компанією та надіслано до ліцею.",
+        context: "Позиція аналізу: стосовно ліцею, який отримав примірник від партнера.",
+        answers: {
+          origin: "Службовий",
+          direction: "Вхідний",
+          medium: "Паперовий",
+          retention: "Тимчасовий (≤10 р.)",
+          functions: "Правова та комунікативна"
+        }
+      }
+    ];
+
+    const CASE2_ROUTE = [
+      { id: "r1", text: "Приймання кореспонденції, перевірка цілісності та наявності додатків", correctOrder: "1" },
+      { id: "r2", text: "Реєстрація документа в журналі/СЕД (присвоєння вхідного індексу та дати)", correctOrder: "2" },
+      { id: "r3", text: "Попередній розгляд керівником ліцею та накладання резолюції", correctOrder: "3" },
+      { id: "r4", text: "Передавання документа безпосередньому виконавцю та підготовка звіту", correctOrder: "4" },
+      { id: "r5", text: "Контроль своєчасності виконання та надсилання вихідного звіту адресату", correctOrder: "5" },
+      { id: "r6", text: "Зняття документа з контролю та формування у справу згідно з номенклатурою", correctOrder: "6" }
+    ];
+
+    const CASE3_AUDIT = [
+      {
+        id: "a1",
+        situation: "Ситуація 1. Секретар отримав електронною поштою файл наказу у форматі Word (.docx) із вставленим малюнком підпису директора, без КЕП, і хоче прийняти його до виконання як оригінал електронного документа.",
+        options: [
+          "Документ має повну юридичну силу, оскільки містить графічне зображення підпису",
+          "Документ не має юридичної сили оригіналу, оскільки відсутній кваліфікований електронний підпис (КЕП)",
+          "Документ набуде юридичної сили, якщо секретар збереже його у форматі PDF",
+          "Документ є чинним лише для внутрішнього користування протягом 30 днів"
+        ],
+        correct: 1
+      },
+      {
+        id: "a2",
+        situation: "Ситуація 2. Після завершення навчального року архівіст планує знищити накази директора про прийняття та звільнення працівників 2020 року, посилаючись на те, що минуло понад 5 років.",
+        options: [
+          "Дії правомірні, оскільки загальний строк зберігання наказів становить 5 років",
+          "Дії неправомірні: накази з кадрових питань про прийняття/звільнення належать до тривалого зберігання (75 років)",
+          "Дії правомірні за умови, що накази попередньо відскановано на флешку",
+          "Дії неправомірні лише щодо наказів, підписаних електронним підписом"
+        ],
+        correct: 1
+      },
+      {
+        id: "a3",
+        situation: "Ситуація 3. У вхідному листі від партнера зазначено дату, текст пропозиції та підпис керівника, але відсутні реєстраційний індекс і дата надходження в установі-отримувачі.",
+        options: [
+          "Лист необхідно повернути відправнику для повторного оформлення",
+          "Ці реквізити проставляє установа-отримувач під час реєстрації вхідного документа",
+          "Вхідні листи від комерційних компаній не потребують реєстрації",
+          "Замість реєстраційного індексу достатньо зазначити номер кабінету виконавця"
+        ],
+        correct: 1
+      },
+      {
+        id: "a4",
+        situation: "Ситуація 4. Ліцей видав випускнику електронну довідку з КЕП. Випускник роздрукував її на звичайному принтері та подав до установи як оригінал паперового документа.",
+        options: [
+          "Роздруківка автоматично є оригіналом, оскільки створена з підписаного КЕП файлу",
+          "Роздруківка є лише візуальним поданням (копією); для паперової юридичної сили потрібне належне засвідчення копії або подання самого електронного файлу з КЕП",
+          "Електронні документи взагалі заборонено роздруковувати на папері",
+          "Роздруківка є оригіналом, якщо на ній чітко видно дату друку"
+        ],
+        correct: 1
+      }
+    ];
+
+    // =========================================================================
+    // СТАН ДОДАТКУ
+    // =========================================================================
+    let admQuestionsOrder = [];
+    let admAnswers = {};
+    let admChecked = false;
+    let admPassed = false;
+    let admScorePct = 0;
+
+    let ctrlRouteOrder = [];
+    let ctrlAnswers = { case1: {}, case2: {}, case3: {} };
+    let ctrlChecked = false;
+    let studentData = { name: "", cls: "", dateIso: "", code: "" };
+    let latestStats = null;
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // ЕТАП 1: ПРОПУСКНИЙ ТЕСТ
+    // =========================================================================
+    function initAdmission() {
+      admQuestionsOrder = ADMISSION_BANK.map(item => {
+        const opts = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+        return { ...item, shuffledOptions: shuffle(opts) };
+      });
+      admAnswers = {};
+      admChecked = false;
+      renderAdmission();
+      updateAdmissionProgress();
+    }
+
+    function renderAdmission() {
+      const box = document.getElementById("admission-questions");
+      let html = "";
+      admQuestionsOrder.forEach((q, idx) => {
+        const chosen = admAnswers[q.id];
+        let optsHtml = "";
+        q.shuffledOptions.forEach((opt, oIdx) => {
+          let cls = "radio-opt";
+          if (admChecked) {
+            if (chosen === oIdx && opt.isCorrect) cls += " radio-opt--ok";
+            else if (chosen === oIdx && !opt.isCorrect) cls += " radio-opt--err";
+          }
+          const checkedAttr = chosen === oIdx ? "checked" : "";
+          const disabledAttr = admChecked ? "disabled" : "";
+          optsHtml += `
+            <label class="${cls}">
+              <input type="radio" name="adm_${q.id}" value="${oIdx}" ${checkedAttr} ${disabledAttr} onchange="onAdmSelect('${q.id}', ${oIdx})">
+              <span>${escapeHtml(opt.text)}</span>
+            </label>`;
+        });
+
+        let fb = "";
+        if (admChecked) {
+          const isOk = chosen !== undefined && q.shuffledOptions[chosen].isCorrect;
+          fb = isOk
+            ? `<div class="fb-ok">Правильно.</div>`
+            : `<div class="fb-err">Помилка. Перегляньте тему «${escapeHtml(q.topic)}» у довіднику вище.</div>`;
+        }
+
+        html += `
+          <article class="q-card" id="adm-card-${q.id}">
+            <p class="q-title">${idx + 1}. ${escapeHtml(q.q)}</p>
+            <div class="q-options">${optsHtml}</div>
+            ${fb}
+          </article>`;
+      });
+      box.innerHTML = html;
+    }
+
+    function onAdmSelect(qId, optIdx) {
+      if (admChecked) return;
+      admAnswers[qId] = optIdx;
+      const card = document.getElementById(`adm-card-${qId}`);
+      if (card) card.classList.remove("q-card--error");
+      updateAdmissionProgress();
+    }
+
+    function updateAdmissionProgress() {
+      const count = Object.keys(admAnswers).length;
+      const pct = Math.round((count / ADMISSION_BANK.length) * 100);
+      document.getElementById("adm-progress-text").innerHTML = `<strong>Відповідей надано:</strong> ${count} із ${ADMISSION_BANK.length} (${pct}%)`;
+      document.getElementById("adm-progress-fill").style.width = `${pct}%`;
+    }
+
+    function checkAdmissionTest() {
+      const banner = document.getElementById("adm-result-banner");
+      let missing = 0;
+      let firstMissing = null;
+
+      admQuestionsOrder.forEach(q => {
+        const card = document.getElementById(`adm-card-${q.id}`);
+        if (admAnswers[q.id] === undefined) {
+          missing++;
+          if (card) card.classList.add("q-card--error");
+          if (!firstMissing) firstMissing = card;
+        } else if (card) {
+          card.classList.remove("q-card--error");
+        }
+      });
+
+      if (missing > 0) {
+        banner.className = "banner banner--err";
+        banner.innerHTML = `<strong>Не всі запитання заповнено.</strong> Оберіть відповіді ще на ${missing} запит.`;
+        if (firstMissing) firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      let correct = 0;
+      admQuestionsOrder.forEach(q => {
+        if (q.shuffledOptions[admAnswers[q.id]].isCorrect) correct++;
+      });
+
+      admChecked = true;
+      admScorePct = Math.round((correct / ADMISSION_BANK.length) * 100);
+      admPassed = admScorePct >= ADMISSION_THRESHOLD;
+      renderAdmission();
+
+      document.getElementById("btn-adm-check").classList.add("hidden");
+
+      if (admPassed) {
+        banner.className = "banner banner--ok";
+        banner.innerHTML = `<strong>Пропускний режим пройдено!</strong> Ваш результат: <strong>${correct} із ${ADMISSION_BANK.length} (${admScorePct}%)</strong>. Доступ до контрольного режиму відкрито.`;
+        document.getElementById("btn-to-control").classList.remove("hidden");
+        document.getElementById("btn-adm-retry").classList.add("hidden");
+
+        document.getElementById("tab-admission").classList.add("stage-tab--done");
+        const b1 = document.getElementById("tab-admission-badge");
+        b1.className = "badge badge--ok";
+        b1.textContent = `Пройдено (${admScorePct}%)`;
+
+        const t2 = document.getElementById("tab-control");
+        t2.classList.remove("stage-tab--locked");
+        const b2 = document.getElementById("tab-control-badge");
+        b2.className = "badge";
+        b2.textContent = "Доступно";
+      } else {
+        banner.className = "banner banner--err";
+        banner.innerHTML = `<strong>Допуск не отримано.</strong> Ваш результат: <strong>${correct} із ${ADMISSION_BANK.length} (${admScorePct}%)</strong>. Потрібно щонайменше 80% (10 правильних відповідей). Повторіть матеріал у довіднику та спробуйте ще раз.`;
+        document.getElementById("btn-adm-retry").classList.remove("hidden");
+      }
+      banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function retryAdmissionTest() {
+      admQuestionsOrder = shuffle(ADMISSION_BANK).map(item => {
+        const opts = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+        return { ...item, shuffledOptions: shuffle(opts) };
+      });
+      admAnswers = {};
+      admChecked = false;
+      document.getElementById("adm-result-banner").classList.add("hidden");
+      document.getElementById("btn-adm-retry").classList.add("hidden");
+      document.getElementById("btn-adm-check").classList.remove("hidden");
+      renderAdmission();
+      updateAdmissionProgress();
+      document.getElementById("stage-admission").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function openControlStage() {
+      if (!admPassed) return;
+      document.getElementById("stage-admission").classList.add("hidden");
+      document.getElementById("stage-control").classList.remove("hidden");
+      document.getElementById("tab-admission").classList.remove("stage-tab--active");
+      document.getElementById("tab-control").classList.add("stage-tab--active");
+      const b2 = document.getElementById("tab-control-badge");
+      b2.className = "badge";
+      b2.textContent = "Активний";
+      document.getElementById("stage-control").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // =========================================================================
+    // ЕТАП 2: КОНТРОЛЬНИЙ РЕЖИМ
+    // =========================================================================
+    function initControl() {
+      ctrlRouteOrder = shuffle(CASE2_ROUTE);
+      ctrlAnswers = { case1: {}, case2: {}, case3: {} };
+      CASE1_DOCS.forEach(d => { ctrlAnswers.case1[d.id] = {}; });
+      ctrlChecked = false;
+      renderControl();
+      updateControlProgress();
+    }
+
+    function renderControl() {
+      // Кейс 1
+      let c1Html = "";
+      CASE1_DOCS.forEach(doc => {
+        let critsHtml = "";
+        CRITERIA_META.forEach(crit => {
+          const val = (ctrlAnswers.case1[doc.id] && ctrlAnswers.case1[doc.id][crit.key]) || "";
+          const correctVal = doc.answers[crit.key];
+          let selCls = "select-input";
+          let fb = "";
+          if (ctrlChecked) {
+            if (val === correctVal) {
+              selCls += " select-input--ok";
+              fb = `<div class="fb-ok">Правильно</div>`;
+            } else {
+              selCls += " select-input--err";
+              fb = `<div class="fb-err">Помилка. Правильно: «${escapeHtml(correctVal)}»</div>`;
+            }
+          }
+          const opts = `<option value="">— Оберіть —</option>` +
+            crit.options.map(o => `<option value="${escapeHtml(o)}" ${val === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("");
+          critsHtml += `
+            <div class="crit-field ${crit.wide ? "crit-field--wide" : ""}" id="c1-${doc.id}-${crit.key}">
+              <label class="field-label">${crit.label}</label>
+              <select class="${selCls}" ${ctrlChecked ? "disabled" : ""} onchange="onC1Change('${doc.id}','${crit.key}',this.value)">${opts}</select>
+              ${fb}
+            </div>`;
+        });
+        c1Html += `
+          <div class="doc-item">
+            <div class="doc-sample">
+              <p><strong>${escapeHtml(doc.title)}</strong></p>
+              <p>${escapeHtml(doc.desc)}</p>
+              <p class="doc-context"><strong>${escapeHtml(doc.context)}</strong></p>
+            </div>
+            <div class="criteria-grid">${critsHtml}</div>
+          </div>`;
+      });
+      document.getElementById("ctrl-block-1").innerHTML = c1Html;
+
+      // Кейс 2
+      let c2Html = "";
+      ctrlRouteOrder.forEach(item => {
+        const val = ctrlAnswers.case2[item.id] || "";
+        let selCls = "select-input";
+        let fb = "";
+        if (ctrlChecked) {
+          if (val === item.correctOrder) {
+            selCls += " select-input--ok";
+            fb = `<div class="fb-ok">Правильно (Етап ${item.correctOrder})</div>`;
+          } else {
+            selCls += " select-input--err";
+            fb = `<div class="fb-err">Помилка. Правильна позиція: Етап ${item.correctOrder}</div>`;
+          }
+        }
+        let opts = `<option value="">— Оберіть етап —</option>`;
+        for (let n = 1; n <= 6; n++) {
+          opts += `<option value="${n}" ${val === String(n) ? "selected" : ""}>Етап ${n}</option>`;
+        }
+        c2Html += `
+          <div class="route-row" id="c2-${item.id}">
+            <div>
+              <div>${escapeHtml(item.text)}</div>
+              ${fb}
+            </div>
+            <select class="${selCls}" ${ctrlChecked ? "disabled" : ""} onchange="onC2Change('${item.id}',this.value)">${opts}</select>
+          </div>`;
+      });
+      document.getElementById("ctrl-block-2").innerHTML = c2Html;
+
+      // Кейс 3
+      let c3Html = "";
+      CASE3_AUDIT.forEach(item => {
+        const val = ctrlAnswers.case3[item.id];
+        let optsHtml = "";
+        item.options.forEach((opt, idx) => {
+          let cls = "radio-opt";
+          if (ctrlChecked) {
+            if (val === idx && idx === item.correct) cls += " radio-opt--ok";
+            else if (val === idx && idx !== item.correct) cls += " radio-opt--err";
+          }
+          optsHtml += `
+            <label class="${cls}">
+              <input type="radio" name="c3_${item.id}" value="${idx}" ${val === idx ? "checked" : ""} ${ctrlChecked ? "disabled" : ""} onchange="onC3Change('${item.id}',${idx})">
+              <span>${escapeHtml(opt)}</span>
+            </label>`;
+        });
+        let fb = "";
+        if (ctrlChecked) {
+          fb = val === item.correct
+            ? `<div class="fb-ok">Правильно.</div>`
+            : `<div class="fb-err">Помилка. Правильний висновок: «${escapeHtml(item.options[item.correct])}»</div>`;
+        }
+        c3Html += `
+          <div class="audit-card" id="c3-${item.id}">
+            <p style="margin:0;font-weight:700;">${escapeHtml(item.situation)}</p>
+            <div class="q-options">${optsHtml}</div>
+            ${fb}
+          </div>`;
+      });
+      document.getElementById("ctrl-block-3").innerHTML = c3Html;
+    }
+
+    function onC1Change(docId, key, val) {
+      if (ctrlChecked) return;
+      ctrlAnswers.case1[docId][key] = val;
+      const el = document.getElementById(`c1-${docId}-${key}`);
+      if (el) el.classList.remove("crit-field--err");
+      updateControlProgress();
+    }
+
+    function onC2Change(id, val) {
+      if (ctrlChecked) return;
+      ctrlAnswers.case2[id] = val;
+      const el = document.getElementById(`c2-${id}`);
+      if (el) el.classList.remove("route-row--err");
+      updateControlProgress();
+    }
+
+    function onC3Change(id, idx) {
+      if (ctrlChecked) return;
+      ctrlAnswers.case3[id] = idx;
+      const el = document.getElementById(`c3-${id}`);
+      if (el) el.classList.remove("audit-card--err");
+      updateControlProgress();
+    }
+
+    function updateControlProgress() {
+      let filled = 0;
+      CASE1_DOCS.forEach(d => {
+        CRITERIA_META.forEach(c => { if (ctrlAnswers.case1[d.id] && ctrlAnswers.case1[d.id][c.key]) filled++; });
+      });
+      CASE2_ROUTE.forEach(r => { if (ctrlAnswers.case2[r.id]) filled++; });
+      CASE3_AUDIT.forEach(a => { if (ctrlAnswers.case3[a.id] !== undefined) filled++; });
+
+      const pct = Math.round((filled / 30) * 100);
+      document.getElementById("ctrl-progress-text").innerHTML = `<strong>Виконано завдань:</strong> ${filled} із 30 (${pct}%)`;
+      document.getElementById("ctrl-progress-fill").style.width = `${pct}%`;
+    }
+
+    function handleControlFinish() {
+      const banner = document.getElementById("ctrl-val-banner");
+      banner.classList.add("hidden");
+      let missing = 0;
+      let firstEl = null;
+
+      CASE1_DOCS.forEach(d => {
+        CRITERIA_META.forEach(c => {
+          const el = document.getElementById(`c1-${d.id}-${c.key}`);
+          if (!ctrlAnswers.case1[d.id][c.key]) {
+            missing++;
+            if (el) el.classList.add("crit-field--err");
+            if (!firstEl) firstEl = el;
+          }
+        });
+      });
+
+      CASE2_ROUTE.forEach(r => {
+        const el = document.getElementById(`c2-${r.id}`);
+        if (!ctrlAnswers.case2[r.id]) {
+          missing++;
+          if (el) el.classList.add("route-row--err");
+          if (!firstEl) firstEl = el;
+        }
+      });
+
+      CASE3_AUDIT.forEach(a => {
+        const el = document.getElementById(`c3-${a.id}`);
+        if (ctrlAnswers.case3[a.id] === undefined) {
+          missing++;
+          if (el) el.classList.add("audit-card--err");
+          if (!firstEl) firstEl = el;
+        }
+      });
+
+      if (missing > 0) {
+        banner.innerHTML = `<strong>Роботу не завершено.</strong> Заповніть усі пункти контрольного режиму (залишилось: ${missing} із 30).`;
+        banner.classList.remove("hidden");
+        if (firstEl) firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      document.getElementById("reg-modal").classList.remove("hidden");
+      document.getElementById("inp-class").focus();
+    }
+
+    function closeRegModal() {
+      document.getElementById("reg-modal").classList.add("hidden");
+    }
+
+    function formatClassToken(val) {
+      return String(val || "").trim().replace(/[\s\-–—_]+/g, "").toUpperCase();
+    }
+
+    function formatNameClean(val) {
+      return String(val || "").trim().replace(/\s+/g, " ");
+    }
+
+    function confirmStudentData() {
+      const clsInp = document.getElementById("inp-class");
+      const nameInp = document.getElementById("inp-name");
+      const errCls = document.getElementById("err-class");
+      const errName = document.getElementById("err-name");
+      errCls.classList.add("hidden");
+      errName.classList.add("hidden");
+
+      const rawCls = clsInp.value.trim();
+      const rawName = formatNameClean(nameInp.value);
+      let ok = true;
+
+      if (rawCls.length < 2) {
+        errCls.textContent = "Вкажіть клас навчання (наприклад: 10-А або 10А).";
+        errCls.classList.remove("hidden");
+        ok = false;
+      }
+      if (rawName.split(" ").length < 2 || rawName.length < 5) {
+        errName.textContent = "Введіть прізвище та ім’я виконавця (мінімум 2 слова).";
+        errName.classList.remove("hidden");
+        ok = false;
+      }
+      if (!ok) return;
+
+      studentData = {
+        cls: formatClassToken(rawCls),
+        name: rawName,
+        dateIso: new Date().toISOString(),
+        code: buildProtocolCode(rawName, rawCls)
+      };
+
+      ctrlChecked = true;
+      closeRegModal();
+      renderControl();
+      document.getElementById("btn-ctrl-finish").disabled = true;
+
+      latestStats = computeControlStats();
+      renderCertificate();
+
+      const t2 = document.getElementById("tab-control");
+      t2.classList.add("stage-tab--done");
+      const b2 = document.getElementById("tab-control-badge");
+      b2.className = "badge badge--ok";
+      b2.textContent = `${latestStats.grade12} / 12 (${latestStats.percent}%)`;
+
+      const certSec = document.getElementById("stage-certificate");
+      certSec.classList.remove("hidden");
+      certSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function computeControlStats() {
+      let c1Ok = 0;
+      const c1Mistakes = [];
+      CASE1_DOCS.forEach(d => {
+        CRITERIA_META.forEach(c => {
+          const v = ctrlAnswers.case1[d.id][c.key];
+          if (v === d.answers[c.key]) c1Ok++;
+          else c1Mistakes.push(`${d.title} (${c.label}): обрано «${v}», правильно «${d.answers[c.key]}»`);
+        });
+      });
+
+      let c2Ok = 0;
+      const c2Mistakes = [];
+      CASE2_ROUTE.forEach(r => {
+        const v = ctrlAnswers.case2[r.id];
+        if (v === r.correctOrder) c2Ok++;
+        else c2Mistakes.push(`«${r.text.slice(0, 42)}...»: обрано Етап ${v}, правильно Етап ${r.correctOrder}`);
+      });
+
+      let c3Ok = 0;
+      const c3Mistakes = [];
+      CASE3_AUDIT.forEach((a, i) => {
+        const v = ctrlAnswers.case3[a.id];
+        if (v === a.correct) c3Ok++;
+        else c3Mistakes.push(`Ситуація ${i + 1}: обрано хибний висновок`);
+      });
+
+      const totalOk = c1Ok + c2Ok + c3Ok;
+      const total = 30;
+      const percent = Math.round((totalOk / total) * 100);
+      let grade12 = Math.round((totalOk / total) * 12);
+      if (totalOk > 0 && grade12 === 0) grade12 = 1;
+
+      return {
+        totalOk, total, percent, grade12,
+        blocks: [
+          { name: "Кейс 1. Класифікаційний аналіз документів", ok: c1Ok, total: 20, mistakes: c1Mistakes },
+          { name: "Кейс 2. Маршрутизація документообігу", ok: c2Ok, total: 6, mistakes: c2Mistakes },
+          { name: "Кейс 3. Аудит юридичної сили документів", ok: c3Ok, total: 4, mistakes: c3Mistakes }
+        ]
+      };
+    }
+
+    function buildProtocolCode(name, cls) {
+      const seed = `${name}|${cls}|${Date.now()}`;
+      let h = 0;
+      for (let i = 0; i < seed.length; i++) { h = ((h << 5) - h) + seed.charCodeAt(i); h |= 0; }
+      return `ДО01-${Math.abs(h).toString(16).toUpperCase().padStart(6, "0")}`;
+    }
+
+    function formatDateUa(iso) {
+      try {
+        return new Date(iso).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      } catch (e) { return iso.slice(0, 16); }
+    }
+
+    // =========================================================================
+    // СЕРТИФІКАТ (HTML + CANVAS PNG)
+    // =========================================================================
+    function renderCertificate() {
+      const st = latestStats;
+      const dateStr = formatDateUa(studentData.dateIso);
+
+      document.getElementById("cert-student-box").innerHTML = `
+        <div>
+          <div class="cert-big-label">Прізвище та ім’я виконавця</div>
+          <div class="cert-big-val">${escapeHtml(studentData.name)}</div>
+        </div>
+        <div>
+          <div class="cert-big-label">Клас навчання</div>
+          <div class="cert-big-val">${escapeHtml(studentData.cls)}</div>
+        </div>
+        <div>
+          <div class="cert-big-label">Підсумкова оцінка</div>
+          <div class="cert-big-val">${st.grade12} / 12 (${st.percent}%)</div>
+        </div>
+        <div>
+          <div class="cert-big-label">Дата виконання</div>
+          <div class="cert-big-val" style="font-size:1.05rem;">${dateStr}</div>
+        </div>`;
+
+      let rows = st.blocks.map(b => {
+        const note = b.mistakes.length === 0
+          ? `<span style="color:var(--ok-ink);font-weight:700;">Без помилок</span>`
+          : b.mistakes.map(m => `• ${escapeHtml(m)}`).join("<br>");
+        return `<tr><td><strong>${escapeHtml(b.name)}</strong></td><td>${b.ok} / ${b.total}</td><td>${note}</td></tr>`;
+      }).join("");
+
+      document.getElementById("cert-analysis-box").innerHTML = `
+        <h3 style="margin-bottom:8px;">Аналіз результатів виконання</h3>
+        <p style="margin:0 0 12px;font-size:0.92rem;color:var(--muted);">
+          Пропускний тест: пройдено (${admScorePct}%). Контрольний режим: ${st.totalOk} із ${st.total} пунктів правильно (${st.percent}%, оцінка ${st.grade12} із 12).
+        </p>
+        <table class="cert-table">
+          <thead><tr><th>Практичний блок</th><th>Бали</th><th>Аналіз помилок</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+
+      document.getElementById("cert-code-text").textContent = `Код протоколу: ${studentData.code}`;
+      drawCertificateCanvas(st, dateStr);
+    }
+
+    function drawCertificateCanvas(st, dateStr) {
+      const canvas = document.getElementById("cert-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = 1240;
+      const pad = 64;
+      const innerW = W - pad * 2;
+
+      const wrap = (text, maxW, font) => {
+        ctx.font = font;
+        const words = String(text).split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const t = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = t;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      // Розрахунок висоти
+      let yCalc = 430;
+      st.blocks.forEach(b => {
+        yCalc += 48;
+        if (b.mistakes.length === 0) yCalc += 28;
+        else {
+          b.mistakes.slice(0, 6).forEach(m => {
+            yCalc += wrap(`• ${m}`, innerW - 24, "16px Inter, sans-serif").length * 22 + 4;
+          });
+          if (b.mistakes.length > 6) yCalc += 24;
+        }
+        yCalc += 18;
+      });
+
+      const H = Math.max(920, yCalc + 90);
+      canvas.width = W;
+      canvas.height = H;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#0b0c0c";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.fillStyle = "#162e51";
+      ctx.fillRect(24, 24, W - 48, 16);
+
+      ctx.fillStyle = "#1a569e";
+      ctx.font = "700 16px Inter, sans-serif";
+      ctx.fillText("СЕРТИФІКАТ ПРОХОДЖЕННЯ ПРАКТИЧНОЇ РОБОТИ · ІНФОРМАТИКА 10–11 КЛАСИ", pad, 80);
+
+      // Крупний шрифт: код і тема уроку
+      ctx.fillStyle = "#0b0c0c";
+      const titleLines = wrap(WORK_TITLE, innerW, "800 32px Inter, sans-serif");
+      let y = 126;
+      ctx.font = "800 32px Inter, sans-serif";
+      titleLines.forEach(line => { ctx.fillText(line, pad, y); y += 40; });
+
+      // Крупний блок даних учня
+      y += 10;
+      ctx.fillStyle = "#f3f2f1";
+      ctx.fillRect(pad, y, innerW, 116);
+      ctx.fillStyle = "#162e51";
+      ctx.fillRect(pad, y, 8, 116);
+
+      ctx.fillStyle = "#505a5f";
+      ctx.font = "700 14px Inter, sans-serif";
+      ctx.fillText("ПРІЗВИЩЕ ТА ІМ’Я ВИКОНАВЦЯ", pad + 26, y + 32);
+      ctx.fillText("КЛАС НАВЧАННЯ", pad + 540, y + 32);
+      ctx.fillText("ОЦІНКА", pad + 780, y + 32);
+
+      ctx.fillStyle = "#0b0c0c";
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText(studentData.name.slice(0, 28), pad + 26, y + 76);
+      ctx.fillText(studentData.cls, pad + 540, y + 76);
+      ctx.fillStyle = st.grade12 >= 7 ? "#00703c" : "#162e51";
+      ctx.fillText(`${st.grade12} / 12 (${st.percent}%)`, pad + 780, y + 76);
+
+      // Звичайний шрифт: аналіз результатів
+      y += 156;
+      ctx.fillStyle = "#0b0c0c";
+      ctx.font = "700 20px Inter, sans-serif";
+      ctx.fillText(`Аналіз результатів (пропускний тест: ${admScorePct}%, контрольний: ${st.totalOk}/${st.total})`, pad, y);
+      y += 28;
+
+      st.blocks.forEach(b => {
+        ctx.fillStyle = "#162e51";
+        ctx.fillRect(pad, y, innerW, 36);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.fillText(b.name, pad + 14, y + 23);
+        ctx.textAlign = "right";
+        ctx.fillText(`${b.ok} / ${b.total}`, W - pad - 14, y + 23);
+        ctx.textAlign = "left";
+        y += 52;
+
+        if (b.mistakes.length === 0) {
+          ctx.fillStyle = "#00703c";
+          ctx.font = "700 16px Inter, sans-serif";
+          ctx.fillText("✓ Виконано без помилок", pad + 10, y);
+          y += 26;
+        } else {
+          ctx.fillStyle = "#0b0c0c";
+          ctx.font = "400 16px Inter, sans-serif";
+          b.mistakes.slice(0, 6).forEach(m => {
+            const lines = wrap(`• ${m}`, innerW - 24, "400 16px Inter, sans-serif");
+            lines.forEach(l => { ctx.fillText(l, pad + 10, y); y += 22; });
+            y += 4;
+          });
+          if (b.mistakes.length > 6) {
+            ctx.fillStyle = "#505a5f";
+            ctx.fillText(`... та ще ${b.mistakes.length - 6} помилок`, pad + 10, y);
+            y += 24;
+          }
+        }
+        y += 14;
+      });
+
+      ctx.fillStyle = "#505a5f";
+      ctx.font = "400 14px Inter, sans-serif";
+      ctx.fillText(`Дата: ${dateStr} · Нормативна основа: ДСТУ 2732:2023, ДСТУ 4163:2020, Перелік № 578/5`, pad, H - 46);
+      ctx.textAlign = "right";
+      ctx.fillText(`Код протоколу: ${studentData.code}`, W - pad, H - 46);
+      ctx.textAlign = "left";
+    }
+
+    function getPngFilename() {
+      const cleanName = studentData.name.replace(/[\\/:*?"<>|]/g, "_");
+      return `${WORK_CODE}_${studentData.cls}_${cleanName}.png`;
+    }
+
+    function downloadCertificatePng() {
+      const canvas = document.getElementById("cert-canvas");
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = getPngFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    }
+
+    // =========================================================================
+    // НАДСИЛАННЯ РЕЗУЛЬТАТУ В GOOGLE APPS SCRIPT
+    // =========================================================================
+    function showSendBanner(msg, type) {
+      const b = document.getElementById("send-status-banner");
+      b.className = `banner ${type === "ok" ? "banner--ok" : type === "err" ? "banner--err" : ""}`;
+      b.textContent = msg;
+    }
+
+    function estimateBase64Bytes(b64) {
+      const pad = b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0;
+      return Math.max(0, Math.floor((b64.length * 3) / 4) - pad);
+    }
+
+    async function sendCertificateToTeacher() {
+      if (!ctrlChecked || !latestStats) return;
+      const canvas = document.getElementById("cert-canvas");
+      const dataUrl = canvas.toDataURL("image/png");
+      const imageBase64 = dataUrl.replace(/^data:[^;]+;base64,/, "").trim();
+
+      if (!imageBase64) {
+        showSendBanner("Помилка: не вдалося підготувати зображення сертифіката.", "err");
+        return;
+      }
+      if (estimateBase64Bytes(imageBase64) > MAX_TOTAL_BYTES) {
+        showSendBanner("Помилка: розмір файлу сертифіката перевищує 15 МБ.", "err");
+        return;
+      }
+
+      const payload = {
+        workCode: WORK_CODE,
+        studentName: studentData.name,
+        studentClass: studentData.cls,
+        result: `${latestStats.grade12} / 12 (${latestStats.percent}%)`,
+        mimeType: "image/png",
+        filename: getPngFilename(),
+        imageBase64
+      };
+
+      const btn = document.getElementById("btn-send-teacher");
+      btn.disabled = true;
+      showSendBanner("Надсилання сертифіката до реєстру учнівських робіт...", "info");
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json && json.ok === true) {
+          const extra = json.updated ? " (попередню здачу оновлено в реєстрі)" : "";
+          showSendBanner(`Успішно! Сертифікат збережено в папці робіт і зафіксовано в таблиці${extra}. Файл: ${json.filenameUsed || payload.filename}.`, "ok");
+        } else {
+          showSendBanner(`Помилка сервера: ${(json && json.error) || "Не вдалося зберегти роботу"}. Збережіть сертифікат у PNG локально.`, "err");
+        }
+      } catch (err) {
+        showSendBanner(`Помилка надсилання (${err.message || "мережевий збій"}). Збережіть сертифікат кнопкою «Зберегти сертифікат (PNG)» та передайте вчителю.`, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function resetControlStage(btn) {
+      if (!ctrlChecked && btn.dataset.armed !== "true") {
+        btn.dataset.armed = "true";
+        btn.textContent = "Підтвердити скидання";
+        return;
+      }
+      btn.dataset.armed = "false";
+      btn.textContent = "Переробити контрольну";
+      document.getElementById("btn-ctrl-finish").disabled = false;
+      document.getElementById("stage-certificate").classList.add("hidden");
+      document.getElementById("ctrl-val-banner").classList.add("hidden");
+      document.getElementById("send-status-banner").classList.add("hidden");
+      initControl();
+      document.getElementById("stage-control").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Старт додатку
+    initAdmission();
+    initControl();
+  </script>
+</body>
+</html>
